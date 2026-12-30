@@ -1,0 +1,149 @@
+{
+  "entities": {
+    "Trip": {
+      "title": "Trip",
+      "description": "A shared trip ledger with dates, target budget, and visibility state.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120, "description": "Trip display name" },
+        "destination": { "type": "string", "maxLength": 200, "description": "Trip destination" },
+        "start": { "type": "string", "maxLength": 20, "pattern": "^(|[0-9]{4}-[0-9]{2}-[0-9]{2})$", "description": "Start date (YYYY-MM-DD)" },
+        "end": { "type": "string", "maxLength": 20, "pattern": "^(|[0-9]{4}-[0-9]{2}-[0-9]{2})$", "description": "End date (YYYY-MM-DD)" },
+        "budget": { "type": "number", "description": "Total target budget (>= 0)" },
+        "live": { "type": "boolean", "description": "Whether the trip is visible to everyone" },
+        "createdAt": { "type": "number", "description": "Creation timestamp (ms since epoch)" },
+        "updatedAt": { "type": "number", "description": "Last update timestamp (ms since epoch) or null" }
+      },
+      "required": ["name", "budget", "live", "createdAt"]
+    },
+    "Person": {
+      "title": "Person",
+      "description": "A member participating in a trip (no PII stored).",
+      "type": "object",
+      "properties": {
+        "tripId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Parent trip ID" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120, "description": "Member display name" },
+        "exception": { "type": "string", "enum": ["", "none", "exempt", "custom"], "maxLength": 20, "description": "Contribution exception rule" },
+        "target": { "type": "number", "description": "Custom target amount when exception is custom, or empty string" },
+        "createdAt": { "type": "number", "description": "Creation timestamp (ms since epoch)" },
+        "updatedAt": { "type": "number", "description": "Last update timestamp (ms since epoch) or null" },
+        "deleted": { "type": "boolean", "description": "Soft-delete flag" }
+      },
+      "required": ["tripId", "name", "createdAt", "deleted"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "A shared trip expense record.",
+      "type": "object",
+      "properties": {
+        "tripId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Parent trip ID" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Expense title" },
+        "amount": { "type": "number", "description": "Expense amount (> 0)" },
+        "date": { "type": "string", "minLength": 1, "maxLength": 20, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "Expense date (YYYY-MM-DD)" },
+        "time": { "type": "string", "maxLength": 10, "pattern": "^(|[0-9]{2}:[0-9]{2})$", "description": "Expense time (HH:MM)" },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60, "description": "Category label" },
+        "place": { "type": "string", "maxLength": 200, "description": "Where the expense occurred" },
+        "splitAmong": { "type": "array", "description": "Member IDs sharing this expense (empty means everyone)" },
+        "note": { "type": "string", "maxLength": 2000, "description": "Optional notes" },
+        "createdAt": { "type": "number", "description": "Creation timestamp (ms since epoch)" },
+        "createdBy": { "type": "string", "maxLength": 100, "description": "Creator label" },
+        "updatedAt": { "type": "number", "description": "Last update timestamp (ms since epoch) or null" },
+        "deleted": { "type": "boolean", "description": "Soft-delete flag" }
+      },
+      "required": ["tripId", "name", "amount", "date", "category", "createdAt", "createdBy", "deleted"]
+    },
+    "Contribution": {
+      "title": "Contribution",
+      "description": "A payment contributed by a trip member.",
+      "type": "object",
+      "properties": {
+        "tripId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Parent trip ID" },
+        "personId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Member ID who paid" },
+        "amount": { "type": "number", "description": "Contribution amount (> 0)" },
+        "date": { "type": "string", "minLength": 1, "maxLength": 20, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "Payment date (YYYY-MM-DD)" },
+        "time": { "type": "string", "maxLength": 10, "pattern": "^(|[0-9]{2}:[0-9]{2})$", "description": "Payment time (HH:MM)" },
+        "method": { "type": "string", "maxLength": 40, "description": "Payment method" },
+        "ref": { "type": "string", "maxLength": 120, "description": "Optional transaction reference" },
+        "note": { "type": "string", "maxLength": 2000, "description": "Optional notes" },
+        "createdAt": { "type": "number", "description": "Creation timestamp (ms since epoch)" },
+        "createdBy": { "type": "string", "maxLength": 100, "description": "Creator label" },
+        "updatedAt": { "type": "number", "description": "Last update timestamp (ms since epoch) or null" },
+        "deleted": { "type": "boolean", "description": "Soft-delete flag" }
+      },
+      "required": ["tripId", "personId", "amount", "date", "createdAt", "createdBy", "deleted"]
+    },
+    "Settings": {
+      "title": "Settings",
+      "description": "Global ledger metadata such as currency and expense categories.",
+      "type": "object",
+      "properties": {
+        "trip": { "type": "string", "maxLength": 120, "description": "Default trip name" },
+        "destination": { "type": "string", "maxLength": 200, "description": "Default trip destination" },
+        "start": { "type": "string", "maxLength": 20, "description": "Default start date" },
+        "end": { "type": "string", "maxLength": 20, "description": "Default end date" },
+        "budget": { "type": "number", "description": "Default target budget" },
+        "cur": { "type": "string", "maxLength": 10, "description": "Currency symbol" },
+        "cats": { "type": "array", "description": "Expense category names (max 50)" }
+      }
+    },
+    "HistoryEntry": {
+      "title": "HistoryEntry",
+      "description": "Append-only audit log entry recording a mutation in Trip Ledger.",
+      "type": "object",
+      "properties": {
+        "ts": { "type": "number", "description": "Timestamp (ms since epoch)" },
+        "who": { "type": "string", "minLength": 1, "maxLength": 100, "description": "Actor label" },
+        "action": { "type": "string", "enum": ["create", "update", "delete", "restore", "revert"], "description": "Change action" },
+        "type": { "type": "string", "enum": ["expense", "contribution", "person", "trip", "category", "settings"], "description": "Entity type" },
+        "entityId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Target entity ID" },
+        "entityName": { "type": "string", "maxLength": 300, "description": "Display name at time of change" },
+        "message": { "type": "string", "maxLength": 2000, "description": "Human-readable commit message" },
+        "reason": { "type": "string", "maxLength": 500, "description": "Optional reason" },
+        "hash": { "type": "string", "maxLength": 32, "description": "Short commit hash" },
+        "tripId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^(\\*|[a-zA-Z0-9_\\-]+)$", "description": "Trip ID or * for global changes" },
+        "changes": { "type": "array", "description": "List of field diffs (max 50)" },
+        "before": { "type": "object", "description": "Previous snapshot or null" },
+        "after": { "type": "object", "description": "New snapshot or null" }
+      },
+      "required": ["ts", "who", "action", "type", "entityId", "message", "hash", "tripId", "changes"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Marker document granting admin access to a specific Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "addedAt": { "type": "number", "description": "Timestamp when admin access was granted" }
+      }
+    }
+  },
+  "firestore": {
+    "/trips/{tripId}": {
+      "schema": { "$ref": "#/entities/Trip" },
+      "description": "Shared trips visible to everyone (hidden trips filtered by admin UI)"
+    },
+    "/people/{personId}": {
+      "schema": { "$ref": "#/entities/Person" },
+      "description": "Trip members and their share rules (soft-deleted, never hard-deleted)"
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Shared trip expenses (soft-deleted, never hard-deleted)"
+    },
+    "/contributions/{contributionId}": {
+      "schema": { "$ref": "#/entities/Contribution" },
+      "description": "Member payments into the trip fund (soft-deleted, never hard-deleted)"
+    },
+    "/meta/{docId}": {
+      "schema": { "$ref": "#/entities/Settings" },
+      "description": "Global Trip Ledger settings (document id: settings)"
+    },
+    "/history/{entryId}": {
+      "schema": { "$ref": "#/entities/HistoryEntry" },
+      "description": "Append-only commit log of all changes"
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Optional UID-keyed admin allowlist (managed only outside client SDK)"
+    }
+  }
+}
